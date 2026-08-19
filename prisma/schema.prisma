@@ -1,0 +1,57 @@
+generator client {
+  provider = "prisma-client"
+  output   = "./generated"
+
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Category {
+  category_id    Int            @id @default(autoincrement())
+  user_id        Int
+  name           String         @db.VarChar(255)
+  desc           String?        @db.VarChar(2000)
+  color          String         @db.Char(7) @default("#ffffff")
+  
+  tasks          Task[]
+  @@unique([user_id, name])
+  @@map("category")
+}
+
+model Task {
+  task_id        Int            @id @default(autoincrement())
+  user_id        Int        
+  category_id    Int?    
+
+  name           String         @db.VarChar(255)
+  desc           String?        @db.VarChar(2000)
+  
+  status         TaskStatus     @default(PENDING)
+  priority       TaskPriority   @default(LOW)
+
+  created_at     DateTime       @db.Timestamptz(6) @default(now())
+  updated_at     DateTime       @db.Timestamptz(6) @updatedAt
+  
+  due_at         DateTime?      @db.Timestamptz(6)
+  completed_at   DateTime?      @db.Timestamptz(6)
+
+  
+  category       Category?    @relation(fields: [category_id], references: [category_id])
+
+  @@index([user_id])
+  @@map("task")
+}
+
+enum TaskPriority {
+  LOW
+  MEDIUM
+  HIGH
+}
+enum TaskStatus {
+  PENDING
+  IN_PROGRESS
+  DONE
+  CANCELED
+}
